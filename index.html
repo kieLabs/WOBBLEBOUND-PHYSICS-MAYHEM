@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b171a">
+  <meta name="description" content="WobbleBound: Physics Mayhem is a colorful ragdoll platform adventure. Jump, swing, solve puzzles and survive 84 original levels across six worlds.">
+  <title>WobbleBound: Physics Mayhem | GamerKie</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js" crossorigin="anonymous"></script>
+  <script type="module" src="game.js"></script>
+</head>
+<body>
+  <div id="gameShell" class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="GamerKie home">
+        <span class="brand-mark">G</span>
+        <span class="brand-copy"><strong>GAMERKIE</strong><small>PLAY MORE. GAME ON.</small></span>
+      </a>
+      <div class="topbar-center"><span class="live-dot"></span> WOBBLEBOUND <span class="topbar-divider">/</span> PHYSICS MAYHEM</div>
+      <div class="topbar-actions">
+        <button id="muteTop" class="icon-btn" aria-label="Toggle sound" title="Sound">♫</button>
+        <button id="fullscreenTop" class="icon-btn" aria-label="Toggle fullscreen" title="Fullscreen">⛶</button>
+      </div>
+    </header>
+
+    <main class="game-stage" id="stage">
+      <canvas id="gameCanvas" aria-label="WobbleBound game area"></canvas>
+      <div id="hud" class="hud" hidden>
+        <div class="hud-left">
+          <div class="hud-chip"><span class="hud-kicker">WORLD</span><b id="hudWorld">GREEN HILLS</b></div>
+          <div class="hud-chip level-chip"><span class="hud-kicker">LEVEL</span><b id="hudLevel">01</b></div>
+        </div>
+        <div class="hud-center">
+          <div class="progress-track"><span id="progressFill"></span></div>
+          <span id="progressLabel">0% TO FINISH</span>
+        </div>
+        <div class="hud-right">
+          <div class="hud-stat coin-stat">◈ <b id="hudCoins">0</b></div>
+          <div class="hud-stat star-stat">★ <b id="hudStars">0</b></div>
+          <button id="pauseButton" class="pause-btn" aria-label="Pause game">Ⅱ</button>
+        </div>
+      </div>
+
+      <div id="screenLayer" class="screen-layer"></div>
+
+      <div id="touchControls" class="touch-controls" hidden>
+        <div class="control-cluster movement-controls">
+          <button class="touch-btn directional" data-control="left" aria-label="Move left">‹</button>
+          <button class="touch-btn directional" data-control="right" aria-label="Move right">›</button>
+        </div>
+        <div class="control-cluster action-controls">
+          <button class="touch-btn grab-control" data-control="grab" aria-label="Grab or release">GRAB</button>
+          <button class="touch-btn jump-control" data-control="jump" aria-label="Jump">↑</button>
+          <button class="touch-btn down-control" data-control="down" aria-label="Swim down or descend">↓</button>
+        </div>
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <div id="rotateHint" class="rotate-hint" hidden><span>↻</span><b>ROTATE FOR THE BEST VIEW</b><small>Landscape gameplay recommended</small></div>
+    </main>
+
+    <footer class="game-footer">
+      <span>© GAMERKIE</span><span class="footer-tagline">WOBBLE. JUMP. SWING. SURVIVE.</span><span id="footerSave">PROGRESS SAVES ON THIS DEVICE</span>
+    </footer>
+  </div>
+</body>
+</html>
