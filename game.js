@@ -913,11 +913,44 @@ class GameRuntime {
         ctx.fillStyle = '#173d3b'; ctx.beginPath(); ctx.ellipse(-5, -2, 2.1, 3.2, -.1, 0, Math.PI * 2); ctx.ellipse(5, -2, 2.1, 3.2, .1, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#173d3b'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 4, 4, .18, Math.PI - .18); ctx.stroke();
       } else {
-        const verts = body.vertices;
-        ctx.beginPath(); verts.forEach((v, i) => { const lx = v.x - body.position.x, ly = v.y - body.position.y; i ? ctx.lineTo(lx, ly) : ctx.moveTo(lx, ly); }); ctx.closePath();
-        ctx.fillStyle = body.plugin.color || this.character.color; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#16413d'; ctx.stroke();
-        if (name === 'torso') { ctx.fillStyle = this.character.accent; roundedRect(ctx, -8, -3, 16, 9, 4); ctx.fill(); }
-        if (name.includes('Lower') && name.includes('Leg')) { ctx.fillStyle = this.character.accent; roundedRect(ctx, -7, 5, 14, 7, 3); ctx.fill(); }
+        const limbLengths = {
+          neck: 15, leftUpperArm: 25, rightUpperArm: 25,
+          leftForearm: 23, rightForearm: 23,
+          leftUpperLeg: 27, rightUpperLeg: 27,
+          leftLowerLeg: 26, rightLowerLeg: 26
+        };
+        const limbWidths = {
+          neck: 11, leftUpperArm: 13, rightUpperArm: 13,
+          leftForearm: 12, rightForearm: 12,
+          leftUpperLeg: 16, rightUpperLeg: 16,
+          leftLowerLeg: 14, rightLowerLeg: 14
+        };
+        const limbColor = body.plugin.color || this.character.color;
+        if (limbLengths[name]) {
+          // Soft, overlapping capsules replace the disconnected rectangular robot look.
+          // Matter.js bodies and joints remain fully physical underneath this artwork.
+          const length = limbLengths[name], width = limbWidths[name];
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.strokeStyle = '#16413d'; ctx.lineWidth = width + 4;
+          ctx.beginPath(); ctx.moveTo(0, -length * .39); ctx.lineTo(0, length * .39); ctx.stroke();
+          ctx.strokeStyle = limbColor; ctx.lineWidth = width;
+          ctx.beginPath(); ctx.moveTo(0, -length * .39); ctx.lineTo(0, length * .39); ctx.stroke();
+          ctx.fillStyle = limbColor;
+          ctx.beginPath(); ctx.arc(0, -length * .39, width / 2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, length * .39, width / 2, 0, Math.PI * 2); ctx.fill();
+          if (name.includes('Lower') && name.includes('Leg')) {
+            ctx.fillStyle = this.character.accent;
+            roundedRect(ctx, -width * .52, length * .25, width * 1.05, 7, 4); ctx.fill();
+          }
+        } else {
+          const verts = body.vertices;
+          ctx.beginPath(); verts.forEach((v, i) => { const lx = v.x - body.position.x, ly = v.y - body.position.y; i ? ctx.lineTo(lx, ly) : ctx.moveTo(lx, ly); }); ctx.closePath();
+          ctx.fillStyle = limbColor; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#16413d'; ctx.stroke();
+          if (name === 'torso') {
+            ctx.fillStyle = this.character.accent; roundedRect(ctx, -8, -3, 16, 9, 4); ctx.fill();
+            ctx.fillStyle = '#f4d58a'; roundedRect(ctx, -4, -1, 8, 5, 2); ctx.fill();
+          }
+        }
       }
       ctx.restore();
     });
