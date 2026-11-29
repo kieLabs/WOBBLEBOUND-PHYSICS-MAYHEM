@@ -97,3 +97,9 @@ export function safeSaveProgress(progress, storage) {
     return false;
   }
 }
+
+// Crusher blocks are dangerous from above, but brushing their side must not kill the hero.
+export function isLethalHazardContact({ type, playerY, hazardY, size = 40 }) {
+  if (type !== 'crusher') return true;
+  return playerY > hazardY + size * 0.22;
+}

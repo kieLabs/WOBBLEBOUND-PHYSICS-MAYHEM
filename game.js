@@ -1,5 +1,5 @@
 import { LEVELS, WORLD_CONFIGS, getLevel, getWorld } from './game-data.js';
-import { calculateStars, completeLevel, createProgress, getCompletionSummary, isLevelUnlocked, safeLoadProgress, safeSaveProgress } from './game-core.js';
+import { calculateStars, completeLevel, createProgress, getCompletionSummary, isLevelUnlocked, safeLoadProgress, safeSaveProgress, isLethalHazardContact } from './game-core.js';
 
 const $ = (selector) => document.querySelector(selector);
 const canvas = $('#gameCanvas');
@@ -542,7 +542,10 @@ class GameRuntime {
     const other = playerBody === a ? b : playerBody === b ? a : null;
     if (playerBody && other) {
       if (other.plugin.role === 'platform' && playerBody.velocity.y >= -1 && ['leftLowerLeg', 'rightLowerLeg', 'leftUpperLeg', 'rightUpperLeg', 'pelvis'].includes(playerBody.plugin.part)) this.grounded = true;
-      if (other.plugin.role === 'hazard') this.killPlayer('TRAP HIT');
+      if (other.plugin.role === 'hazard') {
+        const hazard = this.hazardObjects.find(item => item.body === other);
+        if (hazard && isLethalHazardContact({ type: hazard.type, playerY: playerBody.position.y, hazardY: other.position.y, size: hazard.size })) this.killPlayer('TRAP HIT');
+      }
       if (other.plugin.role === 'pickup' && isStart) this.collectPickup(other);
     }
     const crate = ['crate', 'cart'].includes(a.plugin.role) ? a : ['crate', 'cart'].includes(b.plugin.role) ? b : null;
@@ -653,6 +656,16 @@ class GameRuntime {
     if (direction) {
       MATTER.Body.applyForce(player.pelvis, player.pelvis.position, { x: direction * force, y: 0 });
       MATTER.Body.applyForce(player.torso, player.torso.position, { x: direction * force * .44, y: 0 });
+      // Alternating leg drive: lift one knee while the opposite foot pushes against the ground.
+      // This adds a visible walking gait while retaining fully simulated joints.
+      const gait = Math.sin(performance.now() * .012) * direction;
+      const leftLift = Math.max(0, gait), rightLift = Math.max(0, -gait);
+      const driveLeg = (upper, lower, lift) => {
+        MATTER.Body.applyForce(upper, { x: upper.position.x + direction * 5, y: upper.position.y }, { x: direction * .0017, y: -.0022 * lift });
+        MATTER.Body.applyForce(lower, { x: lower.position.x + direction * 4, y: lower.position.y }, { x: direction * .0012, y: -.0014 * lift });
+      };
+      driveLeg(player.leftUpperLeg, player.leftLowerLeg, leftLift);
+      driveLeg(player.rightUpperLeg, player.rightLowerLeg, rightLift);
       if (Math.abs(player.pelvis.velocity.x) > 5.4 * this.character.speed) MATTER.Body.setVelocity(player.pelvis, { x: Math.sign(player.pelvis.velocity.x) * 5.4 * this.character.speed, y: player.pelvis.velocity.y });
     }
     if (this.level.underwater) {
@@ -676,8 +689,10 @@ class GameRuntime {
       this.input.jumpQueued = false;
     }
     // Gentle posture assistance preserves a readable silhouette without replacing joint physics.
-    const stabilizer = -player.torso.angle * .00008 - player.torso.angularVelocity * .000035;
+    const stabilizer = Math.max(-.004, Math.min(.004, -player.torso.angle * .00028 - player.torso.angularVelocity * .00009));
     MATTER.Body.applyForce(player.torso, { x: player.torso.position.x + 15, y: player.torso.position.y }, { x: 0, y: stabilizer });
+    const pelvisStabilizer = Math.max(-.0025, Math.min(.0025, -player.pelvis.angle * .00018 - player.pelvis.angularVelocity * .00006));
+    MATTER.Body.applyForce(player.pelvis, { x: player.pelvis.position.x + 13, y: player.pelvis.position.y }, { x: 0, y: pelvisStabilizer });
     if (this.input.down && !this.level.underwater && this.grabConstraint) MATTER.Body.applyForce(player.pelvis, player.pelvis.position, { x: 0, y: .02 });
   }
 
